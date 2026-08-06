@@ -5,6 +5,9 @@ papers/hull_aspect_ratios/hull_aspect_ratios.pdf
 ## Data
 *.nc
 *.stl
+*.mat
+*.zip
+**/data/*
 
 ## VS Code
 *.vscode/*
@@ -17,6 +20,7 @@ wec_as_multiport.egg-info/*
 */__pycache__/*
 
 ## Core latex/pdflatex auxiliary files:
+*.dep
 *.aux
 *.lof
 *.log

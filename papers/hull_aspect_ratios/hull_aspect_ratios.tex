@@ -1,0 +1,808 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%% asme2ej.tex %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Template for producing ASME-format journal articles using LaTeX    %
+% Written by   Harry H. Cheng, Professor and Director                %
+%              Integration Engineering Laboratory                    %
+%              Department of Mechanical and Aeronautical Engineering %
+%              University of California                              %
+%              Davis, CA 95616                                       %
+%              Tel: (530) 752-5020 (office)                          %
+%                   (530) 752-1028 (lab)                             %
+%              Fax: (530) 752-4158                                   %
+%              Email: hhcheng@ucdavis.edu                            %
+%              WWW:   http://iel.ucdavis.edu/people/cheng.html       %
+%              May 7, 1994                                           %
+% Modified: February 16, 2001 by Harry H. Cheng                      %
+% Modified: January  01, 2003 by Geoffrey R. Shiflett                %
+% Use at your own risk, send complaints to /dev/null                 %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%% use twocolumn and 10pt options with the asme2ej format
+\documentclass[twocolumn,10pt]{asme2ej}
+
+\usepackage{graphicx} %% for loading jpg figures
+\usepackage{hyperref}   % to set up hyperlinks
+\hypersetup{
+	colorlinks=true,
+	linkcolor=blue,
+	citecolor=blue,
+	urlcolor=blue,
+}
+\usepackage[square,numbers]{natbib}
+
+\usepackage{amsmath}
+% \usepackage{graphicx}
+\graphicspath{{gfx/}}
+\usepackage{subcaption}
+\usepackage{booktabs}
+
+\interfootnotelinepenalty=10000
+
+% \usepackage{draftwatermark}
+% \SetWatermarkText{Ryan working offline,\\do not edit :)}
+% \SetWatermarkScale{0.4}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\title{WEC co-design: When damping is (and is not) a good thing}
+
+\author{Ryan G. Coe
+    \affiliation{
+	Kevin T. Crofton Department of\\Aerospace \& Ocean Engineering\\
+	Virginia Tech\\
+	Blacksburg, VA 24060\\
+    Email: ryancoe@vt.edu
+    }
+}
+
+\author{Jeff Scruggs
+    \affiliation{
+	Civil \& Environmental Engineering Department\\
+	University of Michigan\\
+	Ann Arbor, MI 48109\\
+    Email: jscruggs@umich.edu
+    }
+}
+
+\author{Daniel T. Gaebele
+    \affiliation{
+	Water Power Technologies Department\\
+	Sandia National Laboratories\\
+	Albuquerque, NM 87123\\
+    Email: dtgaebe@sandia.gov
+    }
+}
+
+\author{Giorgio Bacelli
+    \affiliation{
+	Water Power Technologies Department\\
+	Sandia National Laboratories\\
+	Albuquerque, NM 87123\\
+    Email: gbacell@sandia.gov
+    }
+}
+
+\author{Umesh A. Korde
+    \affiliation{
+	Department of Environmental Health and Engineering\\
+	Johns Hopkins University\\
+	Baltimore, MD, 21218\\
+    Email: ukorde1@jhu.edu
+    }
+}
+
+
+\begin{document}
+
+\maketitle
+
+%%%%%  End of fields to be completed. Now write your paper. %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%  ABSTRACT  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%
+%% Abstract should be 200 words or less
+\begin{abstract}
+{\it
+Most studies on wave energy converter hull design have focused on mechanical power -- instead of electrical power -- to assess the potential of candidate designs.
+This conceptual study uses linear ``wave-to-wire'' models to investigate some fundamental questions about hull design for a heaving buoy wave energy converter.
+In particular, we focus on damping effects, which are often considered an undesirable attribute in energy generation technologies.
+However, radiation damping due to wave making is inextricably linked to excitation effects, and therefore not entirely undesirable.
+In fact, this study shows that, when paired with a representative power take-off design, hulls with moderate levels of radiation damping are most attractive.
+}
+\end{abstract}
+
+%%%%%%%%%  NOMENCLATURE (OPTIONAL) %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%
+%% To change space between the symbols and  definitions, use \begin{nomenclature}[Xcm] where X is a number 
+%% The unit cm can be replaced by any LaTeX unit of dimension: pt, in, ex, em, pc, etc.
+%% Default is 2em.
+%% \EntryHeading{..} produces an italicized subheading in the nomenclature list, e.g., \EntryHeading{Greek letters}
+
+% \begin{nomenclature}
+% \EntryHeading{Roman letters}
+% \entry{$k$}{Thermal conductivity [W m$^{-1}$ K$^{-1}$]}
+% \entry{$\vec{q}$}{Heat flux vector [W m$^{-2}$]}
+
+% \EntryHeading{Greek letters}
+% \entry{$\alpha$}{Thermal diffusivity [m$^2$ s$^{-1}$]}
+% \entry{$\nu$}{Kinematic viscosity [m$^2$ s$^{-1}$]}
+
+% \EntryHeading{Dimensionless groups}
+% \entry{Pr}{Prandtl number, $\nu/\alpha$}
+% \entry{Sc}{Schmidt number, $\nu/\mathcal{D}_{1,2}$}
+
+% \EntryHeading{Superscripts and subscripts}
+% \entry{b}{bulk value}
+% \entry{$\infty$}{free stream value}
+% \end{nomenclature}
+
+%%%%%%%%%  BODY OF PAPER %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% ---------------------------------------------------------
+\section{Introduction}
+In most energy generation systems, damping effects are unequivocally undesirable, as they produce losses in the form of heat and noise.
+However, floating bodies experience an effect often referred to as ``radiation damping.''
+Radiation damping is related to the generation of waves due to a body's motion.
+Notably, in the potential flow formulation, a body's wave generation characteristics are directly linked with the way that body is excited by incoming waves (see, e.g., \citep[Sec.~6.18]{Newman:1978aa}).
+We must therefore take a more nuanced view of radiation damping as it relates to the design of wave energy converters (WECs).
+
+A good deal has been written on the design of hulls for WECs \cite{Garcia-Teruel:2021aa}.
+Notably, \cite{Kan:1979aa} presents an excellent early study of basic wave absorption and generation characteristics, noting bandwidth as a critical practical design factor.
+Working in a fundamental manner mostly agnostic to specific wave resources, \cite{Edwards:2022aa} found cylindrical hull geometries to perform poorly relative to other similarly sized hulls and that shallower/wider hulls required smaller motion amplitudes.
+More applied studies considering specific deployment locations have also been published -- \cite{Shadman:2018aa} is a good example of such efforts.
+
+Most of these existing studies on WEC hull design focus on mechanical power at the input of the power take-off (PTO) system.
+In general, \textit{mechanical power} is not \textit{useful power} for a WEC -- instead, useful power is the power at the output of the PTO, often electrical power or, e.g., pressurized water for desalination.
+Given the oscillatory nature of a WEC system, the power at the input and output of the PTO are not linearly related.
+In fact, it is not uncommon for a condition that produces mechanical power to require the input of electrical power (i.e., useful power is consumed, not generated).
+Thus, to properly assess the fitness of different candidate hull designs, it is clear that we cannot rely on mechanical power.
+
+In this conceptual study, we investigate fundamental aspects of WEC hull design via a specific simplified case-study with a view towards useful power, particularly as this relates to radiation damping properties of the hull.
+WEC hulls with different radiation damping properties are considered in terms of useful power, bandwidth, and other characteristics relevant for device design.
+We contrast the effects of radiation damping with damping due to shaft friction and electrical resistance.
+The study's approach is explained in Section~\ref{sec:methods} and specific analyses/results are presented in Section~\ref{sec:results}.
+
+% ---------------------------------------------------------
+\section{Methods}\label{sec:methods}
+
+% ---------------------------------------------------------
+\subsection{Fundamental equations}\label{sec:fundamental_equations}
+A WEC's wave-body dynamics may be modeling using an intrinsic impedance, $Z_i$ \cite{Falnes:2002aa}.
+%
+\begin{equation}
+	Z_i = B(\omega) + b_f + j \left( \omega \left( m + M(\omega) \right) - \frac{k_{h}}{\omega} \right)
+\end{equation}
+%
+The angular frequency is denoted by $\omega$ and $j$ is the imaginary number.
+The terms $B(\omega)$ and $b_f$ represent the damping due to wave radiation and frictional losses, respectively.
+The inertia due to rigid body mass is $m$ and the frequency-dependent inertia due to hydrodynamic ``added mass'' is $M(\omega)$.
+The hydrostatic stiffness is $k_h$.
+
+The excitation due to Froude-Krylov and diffraction effects from incoming waves ($F_{\textrm{exc}}$) can be expressed as the complex product of the excitation transfer function ($H$) and wave amplitude spectrum ($A$).
+%
+\begin{equation}
+	F_{\textrm{exc}} = H (\omega) A (\omega)
+\end{equation}
+%
+Considering also the force from the WEC's PTO, we may write an expression for the vertical velocity of the buoy.
+%
+\begin{equation}
+	F_{\textrm{exc}} - F_{\textrm{pto}} = Z_i v \label{eq:eom_rectilinear_motion}
+\end{equation}
+
+\begin{figure}[tb]
+	\centering
+	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_multiport.eps}
+	\caption{System layout (top) and multi-port network representation (bottom, adapted from \cite{Coe:2024ac}).}
+	\label{fig:hull_aspect_ratios_multiport}
+\end{figure}
+
+As detailed in previous works \cite{Bacelli:2021aa,Coe:2024ac}, a mechanical direct-drive PTO may be represented as a two-port network as shown in \figurename~\ref{fig:hull_aspect_ratios_multiport}.
+On the input port of the two-port network representing the PTO, we have the PTO force ($F_{\textrm{pto}}$) and buoy velocity ($v$) as the effort and flow variables, respectively.
+The effort and flow variables at the output of the PTO are current ($I_{\textrm{out}}$) and voltage ($\forall_{\textrm{out}}$), respectively.
+The effort and flow variables at the input and output ports of the two-port network representing the PTO can be related to each other by 
+%
+\begin{equation}
+        \label{eq:Z_mat_def}
+        \begin{bmatrix} 
+                F_{\textrm{pto}} \\
+                \forall_{\textrm{out}} 
+        \end{bmatrix} 
+        = 
+        \begin{bmatrix} 
+                Z_{11} & Z_{12} \\ 
+                Z_{21} & Z_{22} 
+        \end{bmatrix} 
+        \begin{bmatrix} 
+                v \\
+                -I_{\textrm{out}} 
+        \end{bmatrix} .
+\end{equation}
+%
+We may also define a load impedance ($Z_\ell$) to ``close the loop'' at the output port based on some control law.
+%
+\begin{equation}
+        Z_\ell = \frac{\forall_{\textrm{out}}}{I_{\textrm{out}}}
+        \label{eq:load_impedance}
+\end{equation}
+%
+The definition of this control law will be discussed later in this section.
+
+The elements of the impedance matrix in \eqref{eq:Z_mat_def} are defined by the drive-train impedance ($Z_d$), gear ratio ($N$), motor torque constant ($k_\tau$), and motor impedance ($Z_w$).
+%
+\begin{equation}
+        \left[ \mathbf{z} \right]_{\textrm{pto}} 
+        = 
+        \begin{bmatrix} 
+                Z_{11} & Z_{12} \\ 
+                Z_{21} & Z_{22} 
+        \end{bmatrix}
+        =
+        \begin{bmatrix} 
+        Z_d \, N^2      & -k_\tau \, N  \\
+        k_\tau \, N     & Z_w
+        \end{bmatrix}
+        \label{eq:pto_impedance}
+\end{equation}
+%
+\begin{equation}
+	Z_d = b_d + j \omega J_d
+\end{equation}
+%
+\begin{equation}
+	Z_w = R_w + j \omega L_w
+	\label{eq:winding_impedance}
+\end{equation}
+%
+Here, the linear drive-train damping is $b_d$ and the drive-train inertia is $J_d$.
+The motor winding resistance and inductance are $R_w$ and $L_w$, respectively.
+These parameters can be determined through reported specifications or through experimental characterization of the PTO.
+The values used in this study are provided in \tablename~\ref{tab:wec_physical_params}.
+
+The input and output impedances of the PTO are
+%
+\begin{subequations}
+\begin{gather}
+Z_{\textrm{in}}  =  Z_{11} - \frac{Z_{12} \, Z_{21}}{Z_\ell + Z_{22}} \label{eq:pto_input_port_impedance} \\
+Z_{\textrm{out}} = Z_{22} - \frac{Z_{12} Z_{21}}{Z_{i} + Z_{11}} . \label{eq:pto_output_port_impedance}
+\end{gather}
+\end{subequations}
+%
+The Th\'{e}venin equivalent system may be represented using an equivalent impedance and excitation.
+%
+\begin{subequations}
+        \begin{gather}
+                Z_{\textrm{th}} = Z_{\textrm{out}} = Z_{22} - \frac{Z_{21} Z_{12}}{Z_{i} + Z_{11}} \label{eq:Thevenin_impedance} \\
+                F_{\textrm{th}} = \frac{Z_{21}}{Z_i + Z_{11}}F_{\textrm{exc}}  \label{eq:Thevenin_force}
+        \end{gather}
+\end{subequations}
+
+The mechanical power at the input of the PTO and the electrical power at the load are
+%
+\begin{subequations}
+\begin{gather}
+	\mathcal{P}_{\textrm{in}} = \frac{1}{2} v^2 \Re \left\{ Z_{\textrm{in}} \right\} \label{eq:powers_in} \\
+	\mathcal{P}_\ell = \frac{1}{2} I_{\textrm{out}}^2 \Re \left\{ Z_{\ell} \right\} . \label{eq:powers_load}
+\end{gather}
+\label{eq:powers}
+\end{subequations}
+%
+The maxima for each of these powers are
+%
+\begin{subequations}
+\begin{gather}
+\mathcal{P}_{\textrm{in,max}} = \frac{| F_{\textrm{exc}} |^2 }{ 8 \Re \left\{ Z_{\textrm{i}} \right\} } \label{eq:max_mech_power} \\
+\mathcal{P}_{\ell\textrm{,max}} = \frac{| F_{\textrm{th}} |^2 }{ 8 \Re \left\{ Z_{\textrm{th}} \right\} } . \label{eq:max_elec_power}
+\end{gather}
+\label{eq:max_powers}
+\end{subequations}
+%
+In any scenario, the velocity of the WEC will be
+%
+\begin{equation}
+	v = \frac{F_{\textrm{exc}}}{Z_i + Z_{\textrm{in}}} ,
+\end{equation}
+%
+where $Z_{\textrm{in}}$ is a function of the load impedance per \eqref{eq:pto_input_port_impedance}.
+
+The load impedance may be determined by the control law in effect.
+For maximum mechanical power, the control law should match impedances only on the input port of the PTO, whereas to maximize electrical power, we must match impedances on both the input and output ports of the PTO \cite{Bacelli:2021aa}.
+%
+\begin{subequations}
+\begin{align}
+	&\textrm{Max. mechanical power cond.: }Z_{\textrm{in}} = Z_i^* \label{eq:max_power_conditions_mechanical} \\[0.5em]
+	&\textrm{Max. electrical power cond.: }Z_{\textrm{in}} = Z_i^*, \quad Z_{\ell} = Z_{\textrm{out}}^* \label{eq:max_power_conditions_electrical}
+\end{align}
+\label{eq:max_power_conditions}
+\end{subequations}
+
+% ---------------------------------------------------------
+\subsection{Hull definitions}\label{sec:hull_definitions}
+
+To study this question of parametric WEC hull design for useful power maximization, we examine a series of hull shapes similar to the WaveBot \cite{Bacelli:2017aa}, formed by a vertical cylinder and conical frustum.
+In each case, we define the hull aspect ratio as the ratio of the hull radius to draft ($\alpha=r/T$) and consider $\alpha \in [0.2\,..\,5]$, each with the same displacement.
+Cross-sections of the resulting hull geometries are shown in \figurename~\ref{fig:hull_aspect_ratios_geometry_cross_sections_wavebot}.
+High aspect ratios result in a wide flat hull (a ``pancake''), whereas low aspect ratios result in a tall narrow hull (a ``pencil'').
+The formulas used to define the WaveBot geometries and the device's PTO properties (which are fixed throughout this study unless otherwise noted) are provided in Appendix~\ref{app:wavebot_geometry_definition}.
+
+\begin{figure}[tb]
+	\centering
+	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_geometry_cross_sections_wavebot.eps}
+	\caption{Half cross-sections of hulls of varying aspect ratio with matching displacements (0.875\,m$^3$).}
+	\label{fig:hull_aspect_ratios_geometry_cross_sections_wavebot}
+\end{figure}
+
+\begin{figure}[tb]
+	\centering
+	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_ar1.71_mesh.png}
+	\caption{Example hull (aspect ratio: 1.71) mesh for boundary element model calculation.}
+	\label{fig:mesh}
+\end{figure}
+
+We now apply the expressions from Section~\ref{sec:fundamental_equations} to the heave-only WaveBot device.
+The hydrodynamic properties of these hulls were estimated using the boundary element model (BEM) solver Capytaine \cite{Ancellin:2019aa}.
+\figurename~\ref{fig:mesh} shows an example mesh geometry used in the BEM analysis.
+If considered to be neutrally buoyant (i.e., the rigid body mass being equal to the displaced mass of water), these hulls would have different hydrodynamic resonant frequencies, where the resonant hydrodynamic frequency is defined by
+%
+\begin{equation}
+	\omega_n = \arg \min \left| \Im \left\{ Z_i (\omega) \right\} \right| .
+\end{equation}
+%
+To allow for a more straightforward comparison, we instead set the rigid body mass for each hull such that they will all have the same hydrodynamic resonant frequency.
+This process is illustrated in \figurename~\ref{fig:hull_aspect_ratios_Ballasting}, which shows the natural frequencies for the hulls when neutrally buoyant in the upper axes and the amount of ballast which must be removed to achieve the desired natural frequency.
+Note that we select the highest natural frequency of the neutrally buoyant hulls (0.625\,Hz) as the target natural frequency and thus must ``de-ballast'' all other hulls and assume a zero-stiffness pre-tension from the mooring tether to achieve that target.
+In practice, this would be akin to how tethered heaving buoy WECs (e.g., AquaHarmonics, CorPower, Archimedes Waveswing) must design positively buoyant hulls to achieve a nonzero pre-tension in their mooring tether.
+
+\begin{figure}[tb]
+	\centering
+	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_Ballasting.eps}
+	\caption{Ballasting to achieve desired hydrodynamic natural frequency for all hulls.}
+	\label{fig:hull_aspect_ratios_Ballasting}
+\end{figure}
+
+\figurename~\ref{fig:fig:hull_aspect_ratios_hydrodynamics} shows the excitation (\figurename~\ref{fig:hull_aspect_ratios_Excitation_Bode}) and intrinsic impedance (\figurename~\ref{fig:hull_aspect_ratios_Zi_real_imag}) of each hull.
+From \figurename~\ref{fig:hull_aspect_ratios_Zi_real_imag}, we can see that the higher aspect ratio hulls possess more resistance (i.e., large real values) in their impedances.
+Similarly, in \figurename~\ref{fig:hull_aspect_ratios_Excitation_Bode}, we see that the high aspect ratio hulls also have larger excitation magnitudes.
+
+\begin{figure}[tb]
+\centering
+\begin{subfigure}[h]{1\columnwidth}
+	\centering
+	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_Excitation_Bode.eps}
+	\caption{Excitation}
+	\label{fig:hull_aspect_ratios_Excitation_Bode}
+\end{subfigure}
+\\
+\begin{subfigure}[h]{1\columnwidth}
+	\centering
+	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_Zi_real_imag.eps}
+	\caption{Intrinsic impedance}
+	\label{fig:hull_aspect_ratios_Zi_real_imag}
+\end{subfigure}
+\caption{Hydrodynamic properties of different aspect ratio hulls.}
+\label{fig:fig:hull_aspect_ratios_hydrodynamics}
+\end{figure}
+
+The Kramers-Kronig relations connect the real and imaginary parts of any stable and causal transfer function.
+Within the field of hydrodynamics, Kramers-Kronig relates the radiation damping and added mass, which are the real and imaginary components of the radiation problem for a body at or near the free surface of an ideal fluid.
+Similarly, the Haskind relations connect the excitation transfer function and radiation damping.
+For example, the diagonal radiation terms for a symmetric 2D body may be written as \cite[pg. 304]{Newman:1978aa}
+%
+\begin{equation}
+        B_{ii}(\omega) = \frac{| H_{i} (\omega) |^2}{2 \rho g v_g} ,
+\end{equation}
+%
+where $v_g$ is the group velocity, $g$ is the acceleration due to gravity, and $\rho$ is the density of water.
+Alternatively, Falnes presents \cite[pg. 149]{Falnes:2002aa} the following for an axisymmetric body in heave.
+%
+\begin{equation}
+        B_{33}(\omega) = \frac{k}{8J} | F_{\textrm{exc},3} (\omega) |^2
+        \label{eq:haskind_axisymmetric_falnes}
+\end{equation}
+%
+Here, $k$ is angular wave number and $J$ is the wave power transport (units: $\frac{\textrm{W}}{\textrm{m}}$), which may be written as
+%
+\begin{subequations}
+\begin{gather}
+J = \frac{\rho g^2 D(kh)}{4 \omega} |A|^2 , \\
+\textrm{where } D(kh)= \left( 1 + \frac{2 k h}{\sinh(2 k h)} \right) \tanh(k h) ,
+\end{gather}
+\label{eq:wave_power_transport}
+\end{subequations}
+%
+where $h$ is the water depth and $D(kh)$ is the depth function used by \cite{Falnes:2002aa}, which is unity for deep water.
+
+Thus, the radiation damping, added mass, and excitation for a floating body are all interrelated and simply describe the same phenomenon (interaction between a body at/near the free surface with an ideal fluid) in different ways.
+In practice, numerical methods may prefer to address the quantities separately, but they are actually fundamentally connected in the potential flow models that are so often used in engineering.
+In simpler terms, we have the old adage: ``a good wave maker is a good wave absorber'' (i.e., $B_{ii} \propto H_i^2$).
+
+The Th\'{e}venin equivalent system excitation and impedance for the WECs using different aspect ratio hulls is shown in \figurename~\ref{fig:fig:hull_aspect_ratios_Thevenin}.
+Note that the trend observed for real part of the intrinsic impedance in \figurename~\ref{fig:hull_aspect_ratios_Zi_real_imag} is reversed: the real part of Th\'{e}venin impedance shown in \figurename~\ref{fig:hull_aspect_ratios_Thevenin_impedance_real_imag} drops as hull aspect ratio is increased -- we may verify that this is the expected behavior by returning to \eqref{eq:Thevenin_impedance}.
+Additionally, we generally see that both Th\'{e}venin excitation and impedance have broader peaks as the hull aspect ratio is increased.
+
+\begin{figure}[tb]
+\centering
+\begin{subfigure}[h]{1\columnwidth}
+	\centering
+	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_Excitation_Thevenin_Bode.eps}
+	\caption{Excitation}
+	\label{fig:hull_aspect_ratios_Excitation_Thevenin_Bode}
+\end{subfigure}
+\\
+\begin{subfigure}[h]{1\columnwidth}
+	\centering
+	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_Thevenin_impedance_real_imag.eps}
+	\caption{Impedance}
+	\label{fig:hull_aspect_ratios_Thevenin_impedance_real_imag}
+\end{subfigure}
+\caption{Th\'{e}venin equivalent system properties for WECs with different aspect ratio hulls.}
+\label{fig:fig:hull_aspect_ratios_Thevenin}
+\end{figure}
+
+
+% ---------------------------------------------------------
+\section{Results}\label{sec:results}
+Using the tools introduced in Section~\ref{sec:methods}, we may now assess the affect of different damping phenomena on WEC performance.
+We focus first on how radiation damping affects power absorption (Section~\ref{sec:power_absorption_potential}) and then consider implications for control design (Section~\ref{sec:optimality_of_simple_controllers}).
+Finally, we compare the effects of radiation damping directly with the effects of frictional damping and electrical resistance (Section~\ref{sec:radiation_vs_loss_terms}).
+
+% ---------------------------------------------------------
+\subsection{Power absorption potential}\label{sec:power_absorption_potential}
+
+The available power gain is the fraction of power that can be delivered from the PTO input to the load assuming perfect impedance matching at the load (i.e., optimal control).
+%
+\begin{equation}
+	G_A = \frac{\mathcal{P}_{\ell\textrm{,max}}}{\mathcal{P}_{\textrm{in,max}}} = \left(\frac{Z_{21}}{Z_i + Z_{11}}\right)^2\frac{\Re \left\{ Z_i \right\}}{\Re \left\{ Z_{\textrm{out}} \right\}}
+        \label{eq:available_power_gain}
+\end{equation}
+%
+Importantly, the controller may take any linear form to achieve perfect optimal power transfer to the \emph{load}, which is defined at the input of the PTO for mechanical power and at the output of the PTO for electrical power, as illustrated in \eqref{eq:max_power_conditions}.
+Utilizing \eqref{eq:available_power_gain}, we may compare the potential power delivered to the load of the different aspect ratio hulls without imposing a specific sea state (see \figurename~\ref{fig:hull_aspect_ratios_available_power_gain_contourf}).
+The hulls with aspect ratios ranging from roughly 1 to 3 (which exhibit moderate levels of radiation damping per \figurename~\ref{fig:hull_aspect_ratios_Zi_real_imag}) have the highest available power gain levels -- this local maximum is influenced by the match between the hull properties and the PTO.\footnote{Note again that the PTO properties in this study are fixed unless otherwise noted; more discussion on the influence of the use of fixed PTO design parameters is provided in Section~\ref{sec:conclusions}.}
+It is also interesting to note that the maximum available power gain occurs not at the hydrodynamic natural frequency (0.625\,Hz for all hulls, per the ballasting discussed in Section~\ref{sec:hull_definitions}), but instead at the natural frequency of the Th\'{e}venin system, as this captures not just the hydrodynamic system, but the entirety of the WEC system.
+The available power gain is the ``wave-to-wire efficiency'' -- this is not the frequency at which maximum power is delivered to the load.
+
+\begin{figure}[tb]
+	\centering
+	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_available_power_gain_contourf.eps}
+	\caption{Available power gain per \eqref{eq:available_power_gain} for WaveBot hulls of different aspect ratios shown with Th\`{e}venin resonant frequency and hydrodynamic resonant frequency.}
+	\label{fig:hull_aspect_ratios_available_power_gain_contourf}
+\end{figure}
+
+The available power gain does not give the complete picture, as it quantifies the system's ability to deliver power to the load, but does not capture the amount of power that will be input to the system by the waves (i.e., the excitation).
+Manipulating \eqref{eq:max_powers}, we may write an expression for the maximum amount of power input to the system per unit amplitude wave squared.
+For mechanical power, this is
+%
+\begin{equation}
+\begin{aligned}
+\mathcal{P}_{\textrm{in,max}} &= \frac{|F_{\textrm{exc}}|^2}{8 \Re \{ Z_i \}} \\
+&= \frac{|H_{\textrm{exc}} A |^2}{8 \Re \{ Z_i \}} \\[1em]
+\rightarrow \frac{\mathcal{P}_{\textrm{in,max}}}{A^2} &= \frac{|H_{\textrm{exc}} |^2}{8 \Re \{ Z_i \}} .
+\end{aligned}
+\label{eq:power_per_wave_amp_squared}
+\end{equation}
+%
+A similar expression for the electrical power per unit amplitude wave squared can be written from \eqref{eq:max_elec_power}, in which case the Th\'{e}venin-equivalent impedance and excitation transfer function are used.
+Additionally, the velocity required to produce this optimal power condition is fully defined.
+%
+\begin{equation}
+\begin{aligned}
+v &= \frac{F_{\textrm{exc}}}{Z_i + Z_{\textrm{in}}} \\
+&= \frac{ H_{\textrm{exc}} A }{Z_i + Z_{\textrm{in}}} \\[1em]
+\rightarrow \left( \frac{v}{A} \right)^2 &= \left( \frac{ H_{\textrm{exc}} }{Z_i + Z_{\textrm{in}}} \right)^2
+\end{aligned}
+\label{eq:velocity_required}
+\end{equation}
+
+The optimal power and required velocity functions per \eqref{eq:power_per_wave_amp_squared} and \eqref{eq:velocity_required} are shown in \figurename~\ref{fig:hull_aspect_ratios_max_power_operator} (upper and middle axes, respectively) along with the imaginary part of the PTO input impedance (lower axes).
+The mechanical power results are shown with dashed curves and the electrical power results are shown with solid curves.
+Note that the optimal mechanical power is the same for all hull aspect ratios (i.e., the dashed curves in the upper axes overlap) -- therefore, if we concern ourselves with mechanical power only, we will find that the hull shape selection is immaterial.
+This common curve for the mechanical power is the theoretical power limit for a heaving buoy (see, e.g., \cite[pg. 216]{Falnes:2002aa}).
+%
+\begin{equation}
+\begin{aligned}
+\mathcal{P}_{\textrm{in,max}} &= \frac{J}{k} \\[1em]
+\frac{|H_{\textrm{exc}} |^2}{8 \Re \{ Z_i \}} |A|^2 &= \frac{\rho g^2 D(kh)}{4 \omega k} |A|^2
+\end{aligned}
+\label{eq:pmax_j_over_k}
+\end{equation}
+%
+Comparing \eqref{eq:haskind_axisymmetric_falnes} and \eqref{eq:pmax_j_over_k}, we see that the mechanical power limit given by \eqref{eq:pmax_j_over_k} is related to the Haskind relation (note the ratio of $J/k$), and would, in fact, hold not just for all the hulls in this study with equal displacement, but all asymmetric point absorbers \cite{Falnes:2002aa}.
+
+\begin{figure}[tb]
+	\centering
+	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_max_power_operator.eps}
+	\caption{Optimal power (top axes), velocity required (middle axes), and reactive PTO input impedance (lower axes) for different hull aspect ratios. Results are shown for optimal mechanical power (dashed curves) and optimal electrical power: (solid curves).}
+	\label{fig:hull_aspect_ratios_max_power_operator}
+\end{figure}
+
+Turning our attention to the electrical power curves in \figurename~\ref{fig:hull_aspect_ratios_max_power_operator}, note firstly that the ratio of maximum electrical power to maximum mechanical power is not constant, but a function of frequency.
+The maximum electrical power varies depending on hull aspect ratio, with the higher aspect ratio hulls (i.e., those with large levels of radiation damping) having the highest levels of maximum electrical power.
+The frequency at which the largest amount of electrical power is captured is neither the hydrodynamic nor the Th\'{e}venin equivalent system's resonant frequency.
+This may be explained by returning to \eqref{eq:power_per_wave_amp_squared}, by which it is clear that the excitation transfer function also enters into this maximum power curve.
+
+To achieve these power levels, the WEC must move with a certain amplitude.
+The velocity squared per unit amplitude wave squared as defined by \eqref{eq:velocity_required} is shown in the middle axes of \figurename~\ref{fig:hull_aspect_ratios_max_power_operator}.
+Again, the two sets of curves correspond to the maximum mechanical and electrical power conditions per \eqref{eq:max_power_conditions}.
+Here, we see that the lower aspect ratio hulls require larger motion amplitudes.
+Additionally, for a given hull shape, the condition corresponding to maximum mechanical power absorption requires more motion than the condition for maximum electrical power absorption.
+
+The level of reactive power required to achieve these optimal conditions is illustrated in the lower axes of \figurename~\ref{fig:hull_aspect_ratios_max_power_operator}, which shows the imaginary part of the PTO input impedance given by \eqref{eq:pto_input_port_impedance}.
+The scenarios in which mechanical power is optimized require many orders of magnitude more reactive power than those in which electrical power is optimized.
+This is notable given the attention that some studies on wave energy have given to limiting reactive power.
+
+% ---------------------------------------------------------
+\subsection{Optimality of simple controllers}\label{sec:optimality_of_simple_controllers}
+In the previous section, we considered optimal controllers which maximize either mechanical or electrical power.
+In practice, the load impedance can be defined by a feedback control law.
+Let us define this controller such that it operates on the shaft speed in order to command a motor current
+%
+\begin{equation}
+	I_{\textrm{out}} = C v_s ,
+\end{equation}
+%
+in which case the load impedance will be
+%
+\begin{equation}
+        Z_\ell = \frac{1}{C} k_\tau - Z_w .
+\end{equation}
+%
+For a proportional-integral (PI) controller where $k_p$ and $k_i$ are the proportional and integral gains, respectively, we may write
+%
+\begin{equation}
+        C_{PI} = k_p + \frac{1}{j \omega} k_i .
+        \label{eq:pi_controller_structure}
+\end{equation}
+
+For a single frequency excitation (i.e., a regular wave), an optimally-tuned PI controller will deliver optimal power to the load.
+Further, if that single frequency aligns with the natural frequency of the Th\'{e}venin system ($f_e=f_{n,th}$), then an optimally-tuned proportional (P) controller delivers optimal power to the load.
+These simple feedback controllers are therefore often referred to as ``narrow-banded'' controllers.
+The optimal PI controller gains for a given design frequency $\omega_d$ are
+
+\begin{equation}
+\begin{aligned}
+	k_{p,\textrm{opt}} &= \Re \left\{ Z_n (\omega_d) \right\} \\[1em]
+	k_{i,\textrm{opt}} &= - \omega_d \Im \left\{ Z_n (\omega_d) \right\} \\[1em]
+	&\textrm{where } Z_{n} = \frac{k_{\tau}}{Z_{\textrm{out}} + Z_w} .
+\end{aligned}
+\label{eq:optimal_PI_gains}
+\end{equation}
+%
+For an irregular sea state, there is not an obvious design frequency.
+The design frequency is not, e.g., the peak frequency or energy frequency of the wave spectrum -- recalling discussions on this topic with respect to \figurename~\ref{fig:hull_aspect_ratios_available_power_gain_contourf} and \figurename~\ref{fig:hull_aspect_ratios_max_power_operator}, this does not account for the system dynamics (i.e., the Th\'{e}venin excitation and impedance).
+In practice, a numerical optimization scheme may be applied to find the optimal controller gains when considering irregular sea states \cite{Coe2020a}.
+%
+\begin{equation}
+C_{PI,\textrm{opt}} = \arg \min \mathcal - {P}_\ell (C_{PI}) \\
+\label{eq:numerical_optimal_pi_controller}
+\end{equation}
+
+\begin{figure*}[tb]
+	\centering
+	\includegraphics[width=1\textwidth]{hull_aspect_ratios_power_in_sea_states.eps}
+	\caption{Maximum mechanical (light grey) and electrical (dark grey) power in different Pierson-Moskowitz sea states for a range of aspect ratios along with results for LQ and PI controllers.}
+	\label{fig:hull_aspect_ratios_power_in_sea_states}
+\end{figure*}
+
+Alternatively, we may implement the causal optimal feedback law, which may be found as the solution to a sign-indefinite Linear-Quadratic-Gaussian (LQG) optimal control problem.
+This approach solves directly for the $Z_\ell$ which is optimal (i.e., maximizes generated power) over the domain of all transfer functions with causal impulse response.  
+The full solution methodology is detailed in \cite{Scruggs:2013aa}, and in the interest of brevity, here we merely provide a brief and high-level description of the computational steps: 
+\begin{enumerate}
+\item Given frequency-domain response data for the WEC dynamic response,  identify a finite-dimensional state space model characterizing the mapping $\{ I_{\textrm{out}} , F_{\textrm{exc}} \} \mapsto \forall_{\textrm{out}}$.
+\item Given the hydrodynamic coefficient $H(\omega)$ and an assumed sea state spectrum $S_A(\omega)$, identify a minimum-phase state-space filter $W(s)$ such that $S_A(\omega) |H(\omega)|^2 = |W(j\omega)|^2$. 
+\item Augment the state spaces from steps 1 and 2 into a single state space. Its inputs are unit-intensity white noise, as well as $I_{\textrm{out}}$, and its output is $\forall_{\textrm{out}}$.
+\item Using the state space model from Step 3, solve two Riccati equations, one for the full-state feedback gain optimizing power generation, and the other for the optimal (i.e., Kalman-Bucy) observer gain.
+\item Synthesize the optimal $Z_\ell$ from the gains found in Step 4, via the principle of certainty-equivalence. The optimized power generation is then a closed-form function of the Riccati equation solutions.
+\end{enumerate}
+
+Up to this point, we have utilized analyses which are agnostic to the wave condition.
+The generality of these metrics is useful, but there is also something missed when we do not properly consider the distinct characteristics of the exciting input from real ocean waves.
+To better address this point, we examine Pierson-Moskowitz sea states with significant wave heights of 1\,m and peak periods of 1.6, 2, and 2.5\,s (recall that the WaveBot hulls examined in this study are small-scale devices with radii ranging from 0.44 to 1.28\,m).
+
+The shaded areas in \figurename~\ref{fig:hull_aspect_ratios_power_in_sea_states} show the maximum mechanical power per \eqref{eq:max_mech_power} and electrical power per \eqref{eq:max_elec_power}, respectively, for each hull in the three sea states considered.
+As expected, the maximum mechanical power is always greater than the maximum electrical power.
+We also see that the different aspect ratio hulls all have the same maximum mechanical power levels for the different sea states (recall our discussion of a similar outcome with respect to \figurename~\ref{fig:hull_aspect_ratios_max_power_operator}), whereas the maximum electrical power is generally greatest for aspect ratios of roughly 1 to 3.
+
+Along with the maximum power results which assume optimal control, \figurename~\ref{fig:hull_aspect_ratios_power_in_sea_states} also shows results for LQ and PI controllers.
+Strikingly, we find that the PI controller is generally quite effective in terms of approximating the optimal electrical power controller, whereas there is a much bigger discrepancy when it comes to mechanical power.
+Additionally, we see that the PI controller performs closer to the theoretical limit for the higher aspect ratio hulls (those with higher levels of radiation damping).
+The LQ control shows a similar trend, but performs remarkably close to the theoretical limit (generally within 5\%), particularly for the electrical power cases.
+
+Looking more closely at the performance of these controllers, we can examine the frequency dependent performance based on how their electrical power outputs compare with the optimal solution.
+%
+\begin{equation}
+	\eta_c(\omega) = \frac{\mathcal{P}_{\ell}(\omega)}{\mathcal{P}_{\ell,\textrm{max}}(\omega)}
+	\label{eq:controller_optimallity}
+\end{equation}
+%
+\figurename~\ref{fig:hull_aspect_ratios_pi_lq_optimality_Tp2} show the controller optimality per \eqref{eq:controller_optimallity} with $T_p=2$\,s for the range of hull aspect ratios.
+Results are shown for both the LQ (solid curves) and PI (dashed curves) controllers.
+
+\begin{figure}[tb]
+	\centering
+	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_pi_lq_optimality_Tp2.eps}
+	\caption{Controller optimality per \eqref{eq:controller_optimallity} for LQ (solid) and PI (dashed) controllers acting on a range of hulls (darker curves correspond to higher aspect ratio hulls) in Pierson-Moskowitz sea state with $H_{m0}=1$\,m, $T_p=2$\,s.}
+	\label{fig:hull_aspect_ratios_pi_lq_optimality_Tp2}
+\end{figure}
+
+From \figurename~\ref{fig:hull_aspect_ratios_pi_lq_optimality_Tp2}, we see that the LQ controllers have more bandwidth, especially for the low aspect ratio hulls that exhibit lower levels of radiation damping (recall \figurename~\ref{fig:hull_aspect_ratios_Zi_real_imag}).
+For the low aspect ratio hulls, the PI controller is very narrow-banded.
+As the hull aspect ratio (and radiation damping levels) are increased, the PI controller has performance closer to the optimal result for a broader range of frequencies.
+The LQ controller shows a similar trend, with the bandwidth growing as radiation damping increases, but generally operates very close to the optimal condition within the band that it acts.
+
+% \figurename~\ref{fig:hull_aspect_ratios_normalized_power_lq_pi} shows the degree to which the LQ and PI controllers approach the theoretical optimal electrical power for different aspect ratio hulls.
+% As before, we observe that the LQ controller is generally able to perform within 5\% of the theoretical optimum.
+% The PI controller performance spans 55-95\% of the theoretical optimum, which higher performance occurring with the higher aspect ratio hulls (i.e., those with higher levels of radiation damping).
+
+% \begin{figure*}[tb]
+% 	\centering
+% 	\includegraphics[width=1\textwidth]{hull_aspect_ratios_normalized_power_lq_pi.pdf}
+% 	\caption{Normalized power ($\mathcal{P}/\mathcal{P}_{\mathrm{max}}$) for PI and LQ controllers for a range of hull aspect ratios in three Pierson-Moskowitz sea states ($H_{m0}=1$\,m, $T_p=[2.5, 2, 1.6]$\,s).}
+% 	\label{fig:hull_aspect_ratios_normalized_power_lq_pi}
+% \end{figure*}
+
+
+% ---------------------------------------------------------
+\subsection{Radiation damping vs. loss terms}\label{sec:radiation_vs_loss_terms}
+Returning to \figurename~\ref{fig:hull_aspect_ratios_Zi_real_imag}, we see the dramatic increase in radiation damping with aspect ratio.
+As the aspect ratio of the WaveBot hull increases from 0.2 to 5 (see \figurename~\ref{fig:hull_aspect_ratios_geometry_cross_sections_wavebot}), the maximum level of radiation damping increases by two orders of magnitude.
+As previously discussed in Section~\ref{sec:hull_definitions}, these increases in radiation damping are also linked to increases in excitation.
+The general evidence from Sections~\ref{sec:power_absorption_potential} and \ref{sec:optimality_of_simple_controllers} indicates that the higher levels of radiation damping (and excitation) are desirable for a WEC.
+
+We may further understand the effects of radiation damping against other damping effects from the analysis presented in \figurename~\ref{fig:hull_aspect_ratios_motor_resistance_and_damping_max_power}.
+In the upper axes of \figurename~\ref{fig:hull_aspect_ratios_motor_resistance_and_damping_max_power}, the optimal electrical power per \eqref{eq:max_elec_power} in a Pierson-Moskowitz sea state with $H_{m0}=1$\,m, $T_p=2$\,s is shown for varying hull aspect ratios (horizontal axis) and motor shaft frictional damping levels (vertical axis).
+From the contours in \figurename~\ref{fig:hull_aspect_ratios_motor_resistance_and_damping_max_power}, we can see that the optimal electrical power always decreases with additional shaft friction (i.e., $\frac{\partial \mathcal{P}_{\ell\textrm{,max}} }{\partial b_d} < 0$).
+On the other hand, the optimal electrical power generally increases with aspect ratio, although we do observe a local maximum where the overall system performance is highest for moderate aspect ratios -- this is similar to the regular waves results shown in \figurename~\ref{fig:hull_aspect_ratios_available_power_gain_contourf} and \ref{fig:hull_aspect_ratios_max_power_operator}.
+
+\begin{figure}[tb]
+	\centering
+	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_motor_resistance_and_damping_max_power.eps}
+	\caption{Maximum electrical power in a Pierson-Moskowitz sea state with $H_{m0}=1$\,m, $T_p=2$\,s considering hulls with different aspect ratios and different levels of shaft frictional damping (upper) and motor winding resistance (lower).}
+	\label{fig:hull_aspect_ratios_motor_resistance_and_damping_max_power}
+\end{figure}
+
+The lower axes in \figurename~\ref{fig:hull_aspect_ratios_motor_resistance_and_damping_max_power} show a similar set of results when the motor winding resistance is varied.
+Here, we see that the larger aspect ratio hulls' performance is more tolerant to higher levels of motor winding resistance.
+This is due to the higher levels of radiation damping of those higher aspect ratio hulls.
+Conversely, relatively small increases in the motor winding resistance will cause large reductions in maximum electrical power when the hull aspect ratio is small (i.e., when the change in electrical damping is large relative to the radiation damping levels).
+
+Returning again to the subject of practical control algorithms, \figurename~\ref{fig:hull_aspect_ratios_friction_affect_on_pi_power} compares the active power produced for WECs using PI controllers against the optimal controller's power for a range of shaft friction levels and hull aspect ratios.
+From \figurename~\ref{fig:hull_aspect_ratios_friction_affect_on_pi_power}, we see that a perfect controller is most beneficial when the shaft friction is lowest.
+Put another way, design changes that produce reductions in losses (e.g., shaft friction and winding resistance) further motivate the use of a higher-performing (e.g., LQ) controller.
+This reduction in friction plays a large role with the low aspect ratios hulls (i.e., those with lower levels of radiation damping).
+Recalling \eqref{eq:Thevenin_impedance} and \eqref{eq:powers_load}, we see that the radiation damping and drivetrain loss terms add linearly in the denominator of the maximum power expression, thus explaining the interplay between these two effects observed in \figurename~\ref{fig:hull_aspect_ratios_friction_affect_on_pi_power}.
+
+\begin{figure}[tb]
+	\centering
+	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_friction_affect_on_pi_power.eps}
+	\caption{Power produced by PI controllers ($\mathcal{P}_{\ell,PI}$) normalized by power produced by optimal controllers ($\mathcal{P}_{\ell,\textrm{max}}$) for a range of hull aspect ratios and shaft friction levels.}
+	\label{fig:hull_aspect_ratios_friction_affect_on_pi_power}
+\end{figure}
+
+\begin{figure}[tb]
+	\centering
+	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_pi_lq_norm_power_vs_Rw_full.eps}
+	\caption{Electrical power in a Pierson-Moskowitz sea state with $H_{m0}=1$\,m, $T_p=2$\,s as a function of motor winding resistance for hull with an aspect ratio of 1.0.}
+	\label{fig:hull_aspect_ratios_pi_lq_norm_power_vs_Rw_full}
+\end{figure}
+
+To further examine this effect where the potential improvement from a higher-performing controller is more pronounced in cases with lower loss terms, we consider how motor winding resistance affects electrical power performance differently for the LQ and PI controllers.
+\figurename~\ref{fig:hull_aspect_ratios_pi_lq_norm_power_vs_Rw_full} shows electrical power produced by the LQ and PI controllers, as a function of motor winding resistance in a Pierson-Moskowitz sea state with $H_{m0}=1$\,m, $T_p=2$\,s.
+Again, as with \figurename~\ref{fig:hull_aspect_ratios_friction_affect_on_pi_power}, we find that the high-performing LQ controller becomes most beneficial as the loss term(s) (motor winding resistance in this case) decrease.
+
+% ---------------------------------------------------------
+\section{Conclusions}\label{sec:conclusions}
+This conceptual studey explores fundamental questions on the design of WEC hulls.
+By employing a two-port representation of the PTO, the full ``wave-to-wire'' WEC system is modeled linearly, providing concrete insights into which hull characteristics may be desirable for useful (e.g., electrical) power.
+For the heaving buoy studied in this paper, we find that hulls with moderate aspect ratios have the potential to produce the most useful power and do so with smaller motion amplitudes.
+Also, hulls with higher aspect ratios (i.e., shaped more like a pancake than a pencil) tend to have broader bandwidth and are relatively well-served by simple PI controllers.
+Hulls with lower levels of radiation damping and/or loss terms generally benefit most from higher-performing controllers.
+
+Because radiation damping is directly linked to excitation (``a good wave maker is a good wave absorber''), the loss effect of radiation damping tends to be offset by increased excitation.
+In a general sense, radiation damping both increases the potential for useful power capture and tends to broaden the bandwidth of the system, particularly when we consider only simple PI controllers.
+LQ controllers prove especially beneficial relative to the simpler PI controllers when applied to the lower aspect ratio hulls, which exhibit lower levels of radiation damping, and when other losses such as shaft friction and motor winding resistance are reduced.
+These effects (radiation damping and losses due to phenomena such as shaft friction and motor winding resistance) sum linearly in the Th\'{e}venin equivalent system impedance, and in this way they influence power absorption together.
+However, the radiation damping effect is tied to excitation and power absorption potential, whereas the shaft friction and motor winding resistance are purely loss effects.
+In practice, there may be complex reasons for preferring different levels (and spectral distributions) of radiation damping, but the loss effects are always undesirable.
+Furthermore, reduction of the loss effects can open the door to potential benefits from higher-performing controllers.
+By comparing the electrical power and mechanical power results throughout this paper, it is clear that performing hull design studies based on mechanical power as a key objective may result in a poor performing design.
+Additionally, using design studies based on mechanical power will tend to exaggerate the levels of reactive power and motion amplitude that should be expected.
+
+We should be careful to note that these conclusions are limited in a number of ways.
+Excluding the results presented in Section~\ref{sec:radiation_vs_loss_terms}, a single PTO design was employed in the analysis of all hull designs.
+A single fixed PTO design was used in order to keep the scope of the study manageable.
+However, in practice, one would want to optimize the PTO and hull designs together.
+Other practical aspects, such as the detailed design of a PTO system, effect of nonlinear dynamics, and the need to consider design objectives which more fully indicate market viability (e.g., levelized cost of energy versus levelized avoided cost of energy and capacity factor), should also be considered.
+
+% ---------------------------------------------------------
+\begin{acknowledgment}
+This work was supported by the US Department of Energy's Water Power Technologies Office.
+Sandia National Laboratories is a multi-mission laboratory managed and operated by National Technology and Engineering Solutions of Sandia, LLC., a wholly owned subsidiary of Honeywell International, Inc., for the U.S. Department of Energy's National Nuclear Security Administration under contract DE-NA0003525.
+This paper describes objective technical results and analysis.
+Any subjective views or opinions that might be expressed in the paper do not necessarily represent the views of the U.S. Department of Energy or the United States Government.
+\end{acknowledgment}
+
+\bibliographystyle{asmems4}
+\bibliography{hull_aspect_ratios}
+
+% \clearpage
+% ---------------------------------------------------------
+\appendix
+\section{WaveBot geometry \& PTO definitions}\label{app:wavebot_geometry_definition}
+
+\figurename~\ref{fig:hull_aspect_ratios_wavebot_dimensions} shows the WaveBot hull with dimension names.
+The dimensions for the version of the WaveBot hull tested experimentally \cite{Bacelli:2017aa} are shown in \tablename~\ref{tab:wavebot_dimensions}.
+Based on the nominal dimensions of the as-built system, we define two dimensionless constants, $\gamma$ and $\beta$, such that all variations of this WaveBot hull will have similar proportions.
+%
+\begin{equation}
+\begin{aligned}
+\gamma = \frac{h_1}{h_2} \quad
+\beta = \frac{r_1}{r_2}
+\end{aligned}
+\end{equation}
+%
+For a given aspect ratio ($\alpha$) and displacement $\forall$, we may then define a WaveBot hull geometry using the following expressions.
+%
+\begin{subequations}
+\begin{gather}
+r_1^\prime = \beta \left(\frac{3 \alpha \forall + 3 \alpha \forall \gamma}{\pi \beta + \pi \beta^2 + \pi \beta^3 + 3 \pi \beta^3 \gamma} \right)^{1/3} \\
+r_2^\prime = \left(\frac{3 \alpha \forall + 3 \alpha \forall \gamma}{\pi \beta + \pi \beta^2 + \pi \beta^3 + 3 \pi \beta^3 \gamma} \right)^{1/3} \\
+h_1^\prime =  \frac{\beta \gamma}{\alpha + \alpha \gamma} \left( \frac{3 \alpha \forall + 3 \alpha \forall \gamma}{\pi \beta + \pi \beta^2 + \pi \beta^3 + 3 \pi \beta^3 \gamma} \right)^{1/3} \\
+h_2^\prime = \frac{\beta}{\alpha + \alpha \gamma} \left(\frac{3 \alpha \forall + 3 \alpha \forall \gamma}{\pi \beta + \pi \beta^2 + \pi \beta^3 + 3 \pi \beta^3 \gamma} \right)^{1/3}
+\end{gather}
+\label{eq:wavebot_hull_dimension_formulas}
+\end{subequations}
+%
+Applying \eqref{eq:wavebot_hull_dimension_formulas} for $\alpha \in [0.2, 5]$, we produce a set of hulls bounded by the minimum and maximum dimensions shown in \tablename~\ref{tab:wavebot_dimensions}.
+The PTO design parameters employed in this study are shown in \tablename~\ref{tab:wec_physical_params}.
+
+\begin{figure}[tb]
+	\centering
+	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_wavebot_dimensions.eps}
+	\caption{WaveBot hull and dimension definitions.}
+	\label{fig:hull_aspect_ratios_wavebot_dimensions}
+\end{figure}
+
+\begin{table}[tb]
+\caption{WaveBot hull dimensions used in study (nominal is ``as-built'' from \cite{Forbush:2024aa}); see \figurename~\ref{fig:hull_aspect_ratios_wavebot_dimensions} for dimension definitions.}
+\label{tab:wavebot_dimensions}
+\centering
+\begin{tabular}{rccc}
+\toprule
+& Nominal & Min. & Max. \\
+\midrule
+$r_1$ & 0.88 & 0.44 & 1.28 \\
+$r_2$ & 0.35 & 0.17 & 0.51 \\
+$h_1$ & 0.17 & 0.08 & 0.69 \\
+$h_2$ & 0.37 & 0.18 & 1.50 \\
+$\alpha$ & 1.63 & 0.20 & 5.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tb]
+        \caption{Key WaveBot PTO design parameters.}
+        \label{tab:wec_physical_params}
+        \centering
+
+        \begin{tabular}{rc}
+        \hline
+
+        \hline
+        \textbf{Parameter} & \textbf{Value} \\
+        \hline
+        Linear friction coefficient, $b_f$ [Ns/m]       & 1 \\ % XX - is this reasonable?
+        Linear to rotational gear ratio, $N$ [rad/m]    & 12.4666 \\
+        Shaft inertia, $J_d$ [kg\,m$^2$]                & 2 \\ % XX - is this reasonable?
+        Shaft friction, $b_d$ [Nm\,s/rad]               & 1 \\ % XX
+        Torque constant, $k_\tau$ [Nm/A]                & 6.1745 \\
+        Motor winding resistance, $R_w$ [$\Omega$]      & 0.5 \\
+        Motor winding inductance, $L_w$ [H]             & 0 \\
+        \hline
+
+        \hline
+        \end{tabular}
+\end{table}
+
+\end{document}
