@@ -17,7 +17,7 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %%% use twocolumn and 10pt options with the asme2ej format
-\documentclass[twocolumn,10pt]{asme2ej}
+\documentclass[10pt]{asme2ej}
 
 \usepackage{graphicx} %% for loading jpg figures
 \usepackage{hyperref}   % to set up hyperlinks
@@ -193,7 +193,7 @@ Considering also the force from the WEC's PTO, we may write an expression for th
 
 \begin{figure}[tb]
 	\centering
-	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_multiport.eps}
+	\includegraphics[width=0.75\textwidth]{fig01_hull_aspect_ratios_multiport.eps}
 	\caption{System layout (top) and multi-port network representation (bottom, adapted from \cite{Coe:2024ac}).}
 	\label{fig:hull_aspect_ratios_multiport}
 \end{figure}
@@ -328,14 +328,14 @@ The formulas used to define the WaveBot geometries and the device's PTO properti
 
 \begin{figure}[tb]
 	\centering
-	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_geometry_cross_sections_wavebot.eps}
+	\includegraphics[width=0.5\columnwidth]{fig02_hull_aspect_ratios_geometry_cross_sections_wavebot.eps}
 	\caption{Half cross-sections of hulls of varying aspect ratio with matching displacements (0.875\,m$^3$).}
 	\label{fig:hull_aspect_ratios_geometry_cross_sections_wavebot}
 \end{figure}
 
 \begin{figure}[tb]
 	\centering
-	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_ar1.71_mesh.png}
+	\includegraphics[width=0.5\columnwidth]{fig03_hull_aspect_ratios_ar1.71_mesh.png}
 	\caption{Example hull (aspect ratio: 1.71) mesh for boundary element model calculation.}
 	\label{fig:mesh}
 \end{figure}
@@ -356,7 +356,7 @@ In practice, this would be akin to how tethered heaving buoy WECs (e.g., AquaHar
 
 \begin{figure}[tb]
 	\centering
-	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_Ballasting.eps}
+	\includegraphics[width=0.5\columnwidth]{fig04_hull_aspect_ratios_Ballasting.eps}
 	\caption{Ballasting to achieve desired hydrodynamic natural frequency for all hulls.}
 	\label{fig:hull_aspect_ratios_Ballasting}
 \end{figure}
@@ -367,16 +367,16 @@ Similarly, in \figurename~\ref{fig:hull_aspect_ratios_Excitation_Bode}, we see t
 
 \begin{figure}[tb]
 \centering
-\begin{subfigure}[h]{1\columnwidth}
+\begin{subfigure}[h]{0.5\columnwidth}
 	\centering
-	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_Excitation_Bode.eps}
+	\includegraphics[width=1\columnwidth]{fig05a_hull_aspect_ratios_Excitation_Bode.eps}
 	\caption{Excitation}
 	\label{fig:hull_aspect_ratios_Excitation_Bode}
 \end{subfigure}
 \\
-\begin{subfigure}[h]{1\columnwidth}
+\begin{subfigure}[h]{0.5\columnwidth}
 	\centering
-	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_Zi_real_imag.eps}
+	\includegraphics[width=1\columnwidth]{fig05b_hull_aspect_ratios_Zi_real_imag.eps}
 	\caption{Intrinsic impedance}
 	\label{fig:hull_aspect_ratios_Zi_real_imag}
 \end{subfigure}
@@ -423,16 +423,16 @@ Additionally, we generally see that both Th\'{e}venin excitation and impedance h
 
 \begin{figure}[tb]
 \centering
-\begin{subfigure}[h]{1\columnwidth}
+\begin{subfigure}[h]{0.5\columnwidth}
 	\centering
-	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_Excitation_Thevenin_Bode.eps}
+	\includegraphics[width=1\columnwidth]{fig06a_hull_aspect_ratios_Excitation_Thevenin_Bode.eps}
 	\caption{Excitation}
 	\label{fig:hull_aspect_ratios_Excitation_Thevenin_Bode}
 \end{subfigure}
 \\
-\begin{subfigure}[h]{1\columnwidth}
+\begin{subfigure}[h]{0.5\columnwidth}
 	\centering
-	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_Thevenin_impedance_real_imag.eps}
+	\includegraphics[width=1\columnwidth]{fig06b_hull_aspect_ratios_Thevenin_impedance_real_imag.eps}
 	\caption{Impedance}
 	\label{fig:hull_aspect_ratios_Thevenin_impedance_real_imag}
 \end{subfigure}
@@ -465,7 +465,7 @@ The available power gain is the ``wave-to-wire efficiency'' -- this is not the f
 
 \begin{figure}[tb]
 	\centering
-	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_available_power_gain_contourf.eps}
+	\includegraphics[width=0.5\columnwidth]{fig07_hull_aspect_ratios_available_power_gain_contourf.eps}
 	\caption{Available power gain per \eqref{eq:available_power_gain} for WaveBot hulls of different aspect ratios shown with Th\`{e}venin resonant frequency and hydrodynamic resonant frequency.}
 	\label{fig:hull_aspect_ratios_available_power_gain_contourf}
 \end{figure}
@@ -512,7 +512,7 @@ Comparing \eqref{eq:haskind_axisymmetric_falnes} and \eqref{eq:pmax_j_over_k}, w
 
 \begin{figure}[tb]
 	\centering
-	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_max_power_operator.eps}
+	\includegraphics[width=0.5\columnwidth]{fig08_hull_aspect_ratios_max_power_operator.eps}
 	\caption{Optimal power (top axes), velocity required (middle axes), and reactive PTO input impedance (lower axes) for different hull aspect ratios. Results are shown for optimal mechanical power (dashed curves) and optimal electrical power: (solid curves).}
 	\label{fig:hull_aspect_ratios_max_power_operator}
 \end{figure}
@@ -580,7 +580,7 @@ C_{PI,\textrm{opt}} = \arg \min \mathcal - {P}_\ell (C_{PI}) \\
 
 \begin{figure*}[tb]
 	\centering
-	\includegraphics[width=1\textwidth]{hull_aspect_ratios_power_in_sea_states.eps}
+	\includegraphics[width=1\textwidth]{fig09_hull_aspect_ratios_power_in_sea_states.eps}
 	\caption{Maximum mechanical (light grey) and electrical (dark grey) power in different Pierson-Moskowitz sea states for a range of aspect ratios along with results for LQ and PI controllers.}
 	\label{fig:hull_aspect_ratios_power_in_sea_states}
 \end{figure*}
@@ -621,7 +621,7 @@ Results are shown for both the LQ (solid curves) and PI (dashed curves) controll
 
 \begin{figure}[tb]
 	\centering
-	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_pi_lq_optimality_Tp2.eps}
+	\includegraphics[width=0.5\columnwidth]{fig10_hull_aspect_ratios_pi_lq_optimality_Tp2.eps}
 	\caption{Controller optimality per \eqref{eq:controller_optimallity} for LQ (solid) and PI (dashed) controllers acting on a range of hulls (darker curves correspond to higher aspect ratio hulls) in Pierson-Moskowitz sea state with $H_{m0}=1$\,m, $T_p=2$\,s.}
 	\label{fig:hull_aspect_ratios_pi_lq_optimality_Tp2}
 \end{figure}
@@ -657,7 +657,7 @@ On the other hand, the optimal electrical power generally increases with aspect 
 
 \begin{figure}[tb]
 	\centering
-	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_motor_resistance_and_damping_max_power.eps}
+	\includegraphics[width=0.5\columnwidth]{fig11_hull_aspect_ratios_motor_resistance_and_damping_max_power.eps}
 	\caption{Maximum electrical power in a Pierson-Moskowitz sea state with $H_{m0}=1$\,m, $T_p=2$\,s considering hulls with different aspect ratios and different levels of shaft frictional damping (upper) and motor winding resistance (lower).}
 	\label{fig:hull_aspect_ratios_motor_resistance_and_damping_max_power}
 \end{figure}
@@ -675,14 +675,14 @@ Recalling \eqref{eq:Thevenin_impedance} and \eqref{eq:powers_load}, we see that 
 
 \begin{figure}[tb]
 	\centering
-	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_friction_affect_on_pi_power.eps}
+	\includegraphics[width=0.5\columnwidth]{fig12_hull_aspect_ratios_friction_affect_on_pi_power.eps}
 	\caption{Power produced by PI controllers ($\mathcal{P}_{\ell,PI}$) normalized by power produced by optimal controllers ($\mathcal{P}_{\ell,\textrm{max}}$) for a range of hull aspect ratios and shaft friction levels.}
 	\label{fig:hull_aspect_ratios_friction_affect_on_pi_power}
 \end{figure}
 
 \begin{figure}[tb]
 	\centering
-	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_pi_lq_norm_power_vs_Rw_full.eps}
+	\includegraphics[width=0.5\columnwidth]{fig13_hull_aspect_ratios_pi_lq_norm_power_vs_Rw_full.eps}
 	\caption{Electrical power in a Pierson-Moskowitz sea state with $H_{m0}=1$\,m, $T_p=2$\,s as a function of motor winding resistance for hull with an aspect ratio of 1.0.}
 	\label{fig:hull_aspect_ratios_pi_lq_norm_power_vs_Rw_full}
 \end{figure}
@@ -759,7 +759,7 @@ The PTO design parameters employed in this study are shown in \tablename~\ref{ta
 
 \begin{figure}[tb]
 	\centering
-	\includegraphics[width=1\columnwidth]{hull_aspect_ratios_wavebot_dimensions.eps}
+	\includegraphics[width=0.5\columnwidth]{fig14_hull_aspect_ratios_wavebot_dimensions.eps}
 	\caption{WaveBot hull and dimension definitions.}
 	\label{fig:hull_aspect_ratios_wavebot_dimensions}
 \end{figure}
