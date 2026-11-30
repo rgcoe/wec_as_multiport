@@ -1,0 +1,290 @@
+% Template for replying to reviewer comments
+%
+% Author: Gertjan van den Burg (https://gertjan.dev)
+% Source: https://github.com/GjjvdBurg/LaTeXReviewReplyTemplate
+% License: MIT
+% 
+% Command usage:
+%
+%  - Reply: complete answer to the point raised.
+%
+%  - Partial reply: partial answer to the point raised. More text may be 
+%    needed. Can also imply work on the paper that still has to be done.
+%
+%  - Todo reply: Used for discussion and/or sketching a reply.
+%
+%  - Need reply: Signals that a point needs to get a reply.
+%
+\documentclass[11pt,letter]{article}
+
+\usepackage[left=1in, right=1in, top=1in, bottom=1in]{geometry}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+
+% Colors
+\definecolor{lightgray}{rgb}{0.9, 0.9, 0.9}
+\definecolor{lightyellow}{rgb}{0.98,0.91,0.71}
+\definecolor{lightred}{rgb}{0.8,0.4,0.4}
+
+% Boxes
+\newtcolorbox{replybox}{
+	colback=lightgray, 
+	grow to right by=-10mm, 
+	grow to left by=-10mm, 
+	boxrule=0pt, 
+	boxsep=0pt, 
+	unbreakable, 
+	before skip=10pt}
+\newtcolorbox{partialbox}{
+	colback=lightyellow, 
+	grow to right by=-10mm, 
+	grow to left by=-10mm, 
+	boxrule=0pt, boxsep=0pt, 
+	breakable, 
+	before skip=10pt}
+\newtcolorbox{todobox}{
+	colback=lightred, 
+	grow to right by=-10mm, 
+	grow to left by=-10mm, 
+	boxrule=0pt, 
+	boxsep=0pt, 
+	breakable, 
+	before skip=10pt}
+
+% Counters
+\newcounter{epntcnt}
+\newcounter{rpntcnt}
+\newcounter{revcnt}
+
+% Environments
+\newenvironment{reviewer}{%
+	\refstepcounter{revcnt}%
+	\setcounter{rpntcnt}{0}%
+	\section*{Reviewer \therevcnt}%
+}{}
+% Editor environment takes an optional argument
+\newenvironment{editor}[1][Editorial Decision]{%
+	\setcounter{epntcnt}{0}%
+	\section*{#1}%
+}{}
+
+% Reply Commands
+\newcommand{\reply}[1]{%
+	\nopagebreak[4]%
+	\begin{replybox}%
+		#1
+	\end{replybox}%
+}
+\newcommand{\partialreply}[1]{%
+	\begin{partialbox}%
+		Partial reply: \emph{#1}
+	\end{partialbox}%
+}
+\newcommand{\todoreply}[1]{%
+	\begin{todobox}%
+		Todo reply: \emph{#1}
+	\end{todobox}%
+}
+\newcommand{\needsreply}{%
+	\todoreply{This comment needs a reply.}%
+}
+
+% Point command differs depending on the environment
+\makeatletter
+\newcommand{\point}{%
+	\medskip\noindent%
+	\def\@tmp{editor}%
+	\ifx\@tmp\@currenvir \refstepcounter{epntcnt}\theepntcnt\textbf{.}  
+	\else%
+	\def\@tmp{reviewer}%
+	\ifx\@tmp\@currenvir \refstepcounter{rpntcnt}\therpntcnt\textbf{.}  
+	\else\fi\fi%
+}
+\makeatother
+
+% Renew the commands for the point counters to get the formatting we want in 
+% both the references and the item labels.
+\renewcommand{\therpntcnt}{\textbf{\textup{\therevcnt.\arabic{rpntcnt}}}}
+\renewcommand{\theepntcnt}{\textbf{\textup{E.\arabic{epntcnt}}}}
+
+\setlength\parindent{0pt}
+\newcommand{\bft}[1]{\mathbf{#1}}
+
+% \title{Reply to Reviewer Comments}
+% \author{John Doe}
+
+\begin{document}
+
+\begin{center}
+	Reviewer responses for: \\
+	\textbf{WEC co-design: When damping is (and~is~not) a good thing} \\
+	Ryan G. Coe, Jeff Scruggs, Daniel T. Gaebele, Giorgio Bacelli, Umesh A. Korde \\
+	Journal of Offshore Mechanics \& Arctic Engineering \\
+	OMAE-26-1070 \\
+	\today
+	% \editorname{Dr. Adi Kurniawan}
+\end{center}
+
+
+% \begin{editor}
+% 	% NOTE: Here you would put the editor comment verbatim after each 
+% 	% point that needs addressing, you can place your reply. The 
+% 	% \needsreply command is used to mark points that need reply while the 
+% 	% revision is in process
+% 	Some initial comments.
+
+% 	\point Wow what a nice paper
+% 	\reply{Thank you}
+
+% 	\point Please defend your arguments better.
+% 	\reply{\label{ed:defend} Done}
+
+% 	Other comment that doesn't need a reply.
+% \end{editor}
+
+\begin{reviewer}
+
+This paper performs a ‘wave-to-wire’ analysis of a group of axisymmetric WEC hull designs, consisting of the same overall shape, representative of the WaveBot, with different aspect ratios (radius to draft ratio). It is an interesting topic, but I believe there are major flaws in the methodology – these needs to be fixed or explained.
+\reply{Thank you for your thorough review. We have addressed your comments directly per the notes below to improve the clarity of the manuscript.}
+
+
+% -------------------------------------------------
+\point{The methodology for how mass is determined, described in section 2.2, seems flawed. The authors say that ballast mass is subtracted from the mass calculated for a freely-floating body. If the mass is changed, the body will adjust to return to achieve hydrostatic stability, which will result in a different shape with different hydrodynamic properties, including different hydrodynamic coefficients. If mooring tension is used, there will be an additional term to consider when determining the natural frequency due to stiffness of the mooring lines.}
+\reply{
+	We apologize for the confusion on this point.
+    The mooring system is modeled to provide a static offset ``pre-tension'' without any additional stiffness.
+    We have updated the manuscript to make this point more clear.
+}
+
+% -------------------------------------------------
+\point{Equations 6-8 define the impedance matrix of the PTO. How are $b_d$, $J_d$, $R_w$ and $L_w$ determined in sections 2 and 3? The mechanical power shown in all the curves assume the system has been designed to achieve perfect resonance and the PTO is tuned to the radiation damping (to achieve the maximum power defined in equation 22). However, it’s unclear if the same is true for the electrical damping: are the PTO characteristics determined to achieve the maximum mechanical power? As is, the comparison between these two quantities is unclear and may be unfair.}
+\reply{
+	The parameters $b_d$, $J_d$, $R_w$ and $L_w$ can be based on the specification sheets and/or physical testing of components, subsystems, or the system.
+    With respect to your question about whether/how ``\dots{}the PTO is tuned to the radiation damping\dots{},'' per a statement in Section 2.2: ``The formulas used to define the WaveBot geometries and the device's PTO properties are provided in Appendix A.''
+	We have updated the text to make it more clear that the PTO properties are fixed throughout the study (except in Section~3.3)
+}
+
+% -------------------------------------------------
+\point{The title, abstract, and introduction concentrate on radiation damping. However, section 3 (Results) does not concentrate on this – the results are centred on power for different aspect ratios and controllers. Either more analysis and emphasis should be placed on relating these results to radiation damping, or the title/abstract/introduction need to be expanded to be more representative of the study.}
+\reply{
+	Thank you for this comment.
+	The paper is meant to focus on how damping affects power and performance.
+    We have reviewed the entire text and made a number of updates to make this more clear/consistent.
+}
+
+% -------------------------------------------------
+\point{Equation 1 needs more clarification – presumably this is assuming a heave-only device with no mooring?}
+\reply{
+	Equation 1 is general, but we have made updates to make it more clear that the device considered here is a heave-only WEC.
+}
+
+% -------------------------------------------------
+\point{Is the WaveBot an experimental (scaled) device? This should be clarified. Also, in section 3.2, an Hm0 of 1m is used. If this is scaled (which presumably it is, considering the size of the device and periods considered), is this realistic? Also, have you compared the Capytaine results described in section 2.2 to experimental results?}\label{point:wavebot_citation}
+\reply{
+	Yes, the WaveBot is an experimental-scale device.
+	We have updated the text to make this clear and provided a citation, which also shows a validation study for the hydrodynamic coefficients obtained from BEM.
+}
+
+% -------------------------------------------------
+\point{There is some inconsistency with punctuation around equations.}
+\reply{
+	We have made updates to the punctuation for (26) – this is the only equation we found with an inconsistent punctuation.
+}
+
+% -------------------------------------------------
+\point{Section 2 is labelled ‘Methods’ but it is unclear what the paper is testing from this section. A connecting paragraph at the end of section 2 would help to frame what is tested in section 3. }
+\reply{
+	Thank you for this suggestion, a sentence has been added at the beginning of Section 2 accordingly.
+}
+
+% -------------------------------------------------
+\point{Line colors should be defined in each figure. It would be helpful to differentiate the lines more than the red color-bar.}
+\reply{
+	Thank you for this suggestion, but we prefer the current presentation used in the graphs.
+}
+
+% \point There's a typo on page 10.
+% \needsreply
+\end{reviewer}
+
+\begin{reviewer}
+This is a very interesting paper. It examines the importance of radiation damping and other losses on
+the optimal power output and hull designs of WECs. The paper analyses a number of heaving buoy
+WECs with different aspect ratios. Instead of optimising for just mechanical power, it also looks at
+optimising for output electrical power. A wave-to-wire model is used, and this is implemented using
+a two-port network approach. I recommend that this paper be published in the “Journal of Offshore
+Mechanics and Arctic Engineering” subject to the following points being satisfactorily addressed.
+\reply{We are very pleased that you found the paper interesting and we thank you for your careful review.}
+
+% -------------------------------------------------
+\point{Section 2.1, five lines below Equation (1), change “inertia to due hydrodynamic” to “inertia due to hydrodynamic”.}
+\reply{
+	Thank you for catching this typo, it has been corrected.
+}
+
+% -------------------------------------------------
+\point{In Section 2.1, you have losses due to $b_f$ in Equation (1) (the intrinsic impedance), the drivetrain damping $b_d$ in Equation (7), and the motor winding resistance $R_w$ in Equation (8). In this study, is $b_f$ set to zero, and are the only losses considered to come from $b_d$ and $R_w$?}
+\reply{
+	The term $b_f$ is not set to zero (see Table~2 in Appendix~A).
+	We have update the text to make this more clear.
+}
+
+% -------------------------------------------------
+\point{In Section 2.2, Line 3, it would be good to have a reference to WaveBot.}
+\reply{
+	Excellent point; a citation has been added (see also Point~\ref{point:wavebot_citation}).
+}
+
+% -------------------------------------------------
+\point{In the description of Figure 2, is it correct that all the different aspect ratio hulls have the same displacement? If this is the case, then it would be good to state that and also to give that displacement.}
+\reply{
+	Excellent point; this figure caption and the relating text have been updated.
+}
+
+% -------------------------------------------------
+\point{After Equation (22), you state: “Comparing (17) and (22), we see that the mechanical power limit given by (22) is related to the Haskind relation, and would, in fact, hold not just for all the hulls in this study with equal displacement, but all asymmetric hulls.” Sorry, I’m not following the logic. Is this true for all hulls of any shape, all axisymmetric hulls, or all asymmetric hulls?}
+\reply{
+	We agree that the text was not as clear as it should have been on this point.
+	We have updated the text to clarify this statement.
+}
+
+% -------------------------------------------------
+\point{Line in main text after Figure 8, change “The two sets of curves are correspond to the …” to “The two sets of curves correspond to the …”}
+\reply{
+	Thank you for identifying this typo; it has been corrected in the updated document.
+}
+
+% -------------------------------------------------
+\point{Last sentence in the paragraph below the enumerated list on Page 8, change “(recall that the WaveBot hulls examined in this study small-scale devices with radii ranging from 0.44 to 1.28 m)” to “(recall that the WaveBot hulls examined in this study are small-scale devices with radii ranging from 0.44 to 1.28 m)”}
+\reply{
+	Thank you for identifying this typo; it has been corrected in the updated document.
+}
+
+% -------------------------------------------------
+\point{Is the motor shaft frictional damping in the upper graph in Figure 11 and in Figure 12, the linear drive-train damping $b_d$ in Equation (7)? If so, please state that and maybe add $b_d$ to the axes labels of the upper graph in Figure 11 and in Figure 12. Alternatively, add $b_d$ to the captions of Figure 11 and Figure 12. In addition, perhaps add $R_w$ to the axis label of the lower graph in Figure 11, or to the caption of Figure 11.}
+\reply{
+	Yes, thank you for this good suggestion.
+	We have updated the axis labels for these figures accordingly.
+}
+
+% -------------------------------------------------
+\point{The caption of Figure 13 says “… considering hulls with different aspect ratios.” However, I don’t think it is considering different aspect ratios. I think it is just considering one aspect ratio. Please state what that aspect ratio is.}
+\reply{
+	No, the caption was incorrect -- thank you for noting this mistake.
+	The caption has been updated to reflect that the results are shown for a single aspect ratio hull.
+}
+
+% -------------------------------------------------
+\point{All of the analysis in this paper is based on purely linear modelling, could you comment in the Conclusions on how the findings of this paper translate to real world situations where nonlinear effects can become important.}
+\reply{
+	There is a sentence in the Conclusion that mentions how nonlinear dynamics should eventually be considered.
+	We considered how to expand on this and potentially suggest how the results might be affected by considering nonlinearities.
+	While we have peformed some other studies that include nonlinear dynamics (e.g., \cite{Coe:2024aa,Gaebele:2023wf,Michelen:2023wh}), none of these studies correspond directly with the focus of the present paper.
+	We would therefore really be speculating to suggest how the results of this paper might change with the addition of nonlinear dynamics and therefore prefer to leave the text on this topic as-is.
+}
+\end{reviewer}
+
+\bibliographystyle{asmems4}
+\bibliography{hull_aspect_ratios}
+
+\end{document}
