@@ -5,6 +5,7 @@
 import numpy as np
 from scipy.optimize import minimize, Bounds
 import copy
+import warnings
 
 from wec_as_multiport import util
 
@@ -108,6 +109,13 @@ class WEC:
         return 1/self.Zpto[1, 0] * np.array([
             [self.Zpto[0, 0], self.__detZpto__],
             [np.ones_like(self.omega), self.Zpto[1, 1]]])
+    
+    @property
+    def Bpto(self) -> np.ndarray:
+        """PTO matrix in inverse ABCD form, aka B form"""
+        ABCD_square = np.transpose(self.ABCDpto, [2, 0, 1])
+        inv_ABCD = np.linalg.inv(ABCD_square)
+        return np.transpose(inv_ABCD, [1, 2, 0])
 
     @property
     def Hpto(self) -> np.ndarray:
@@ -134,18 +142,16 @@ class WEC:
     @property
     def hydrodynamic_resonance(self) -> float:
         """Hydrodynamic resonant frequency"""
-        # return self.freq[self.hydrodynamic_resonance_index]
-        try:
-            fn = util.find_zero_crossings(self.freq, np.angle(self.Zi))[0]
-        except:
-            fn = self.freq[self.hydrodynamic_resonance_index]
-            # TODO add warning
-
-        return fn
+        crossings = util.find_zero_crossings(self.freq, np.angle(self.Zi))
+        if crossings.size:
+            return crossings[0]
+        warnings.warn("Cannot find zero crossing of phase angle; "
+                      "setting to min(abs(angle(Zi)))")
+        return self.freq[self.hydrodynamic_resonance_index]
 
     @property
-    def Zl_opt_mech(self) -> np.ndarray:
-        """Load impedance for optimal mechanical power"""
+    def Zl_opt_abs(self) -> np.ndarray:
+        """Load impedance for optimal absorberd power"""
         Zlm = np.conj(self.Zi)
         return self.Zpto[0, 1]*self.Zpto[1, 0] / (self.Zpto[0, 0] - Zlm) \
             - self.Zpto[1, 1]
@@ -163,8 +169,12 @@ class WEC:
     @property
     def Thevenin_resonance(self) -> float:
         """Thévenin resonant frequency"""
-        # return self.freq[self.Thevenin_resonance_index]
-        return util.find_zero_crossings(self.freq, np.angle(self.Z_Thevenin))[0]
+        crossings = util.find_zero_crossings(self.freq, np.angle(self.Z_Thevenin))
+        if crossings.size:
+            return crossings[0]
+        warnings.warn("Cannot find zero crossing of phase angle; "
+                      "setting to min(abs(angle(Z_Thevenin)))")
+        return self.freq[self.Thevenin_resonance_index]
 
     @property
     def __detZpto__(self) -> np.array:
@@ -240,48 +250,78 @@ class WEC:
         # return np.einsum('mnf,nkf->mkf', self.invABCDpto, vars_in)
         return np.einsum('mnf,nkf->mkf', self.Bpto, vars_in)
 
-    def power_mech(self, Fexc, Zl=None):
-        """Complex power at PTO input"""
-        Fpto, v = self.power_variables_in(Fexc=Fexc, Zl=Zl)
-        return 1/2*np.conj(np.squeeze(Fpto))*np.squeeze(v)
+    def power_abs(self, Fexc, Zl=None) -> np.array:
+        """Complex absorbed power at PTO input"""
+        Fpto, vel = self.power_variables_in(Fexc=Fexc, Zl=Zl)
+        return 1/2*np.conj(np.squeeze(Fpto))*np.squeeze(vel)
+    def power_loss_mech(self, Fexc, Zl=None) -> np.array:
+        R11 = np.real(np.mean(self.Zpto[0,0,:])) 
+        _, vel = self.power_variables_in(Fexc=Fexc, Zl=Zl)
+        return 1/2 * R11*np.abs(vel)**2
+    
+    def power_use(self, Fexc, Zl=None) -> np.array:
+        """Complex useful power inside the PTO"""
+        Ploss_mech = self.power_loss_mech(Fexc, Zl=Zl)
+        Pabs = self.power_abs(Fexc, Zl=Zl)
+        return Pabs - Ploss_mech
 
-    def active_power_mech(self, Fexc, Zl=None):
-        """Active power at PTO input"""
-        return __active_power__(self.power_mech(Fexc, Zl))
+    def active_power_abs(self, Fexc, Zl=None) -> np.array:
+        """Active absorbed power at PTO input"""
+        return __active_power__(self.power_abs(Fexc, Zl))
+    def active_power_use(self, Fexc, Zl=None) -> np.array:
+        """Active useful power inside the PTO"""
+        return __active_power__(self.power_use(Fexc, Zl))
+    def reactive_power_abs(self, Fexc, Zl=None) -> np.array:
+        """Reactive absorbed power at PTO input"""
+        return __reactive_power__(self.power_abs(Fexc, Zl))
 
-    def reactive_power_mech(self, Fexc, Zl=None):
-        """Reactive power at PTO input"""
-        return __reactive_power__(self.power_mech(Fexc, Zl))
+    def apparent_power_abs(self, Fexc, Zl=None) -> np.array:
+        """Apparent absorbed power at PTO input"""
+        return __apparent_power__(self.power_abs(Fexc, Zl))
 
-    def apparent_power_mech(self, Fexc, Zl=None):
-        """Apparent power at PTO input"""
-        return __apparent_power__(self.power_mech(Fexc, Zl))
-
-    def power(self, Fexc, Zl=None):
+    def power(self, Fexc, Zl=None) -> np.array:
         """Complex power at load"""
         if Zl is None:
             Zl = self.Zl_opt
-        return __power__(self.Zpto, self.Zi, Fexc, Zl)
+        vars_out = self.power_variables_out(Fexc=Fexc, Zl=Zl)
+        Vout = vars_out[0].squeeze()
+        Iout = vars_out[1].squeeze()
+        return __power__(Vout, Iout)
+    def radiated_power(self, Fexc, Zl=None) -> np.array:
+        """Radiated power"""
+        Ri = np.real(self.Zi)
+        _, vel = self.power_variables_in(Fexc=Fexc, Zl=Zl)
+        return __radiated_power__(Ri, vel)
 
-    def active_power(self, Fexc, Zl=None):
+    def excitation_power(self, Fexc, Zl=None) -> np.array:
+        """Excitation power"""
+        _, vel = self.power_variables_in(Fexc=Fexc, Zl=Zl)
+        return __active_power__(__excitation_power__(Fexc, vel))
+
+    def active_power(self, Fexc, Zl=None) -> np.array:
         """Active power at load"""
         return __active_power__(self.power(Fexc, Zl))
 
-    def reactive_power(self, Fexc, Zl=None):
+    def reactive_power(self, Fexc, Zl=None) -> np.array:
         """Reactive power at load"""
         return __reactive_power__(self.power(Fexc, Zl))
 
-    def apparent_power(self, Fexc, Zl=None):
+    def apparent_power(self, Fexc, Zl=None) -> np.array:
         """Apparent power at load"""
         return __apparent_power__(self.power(Fexc, Zl))
 
-    def max_active_power(self, Fexc):
+    def max_active_power(self, Fexc) -> np.array:
         """Maximum active power"""
         return __max_active_power__(self.Z_Thevenin, self.F_Thevenin(Fexc))
 
-    def max_active_power_mech(self, Fexc):
-        """Maximum active mechanical power"""
+    def max_active_power_abs(self, Fexc) -> np.array:
+        """Maximum active absorbed power"""
         return __max_active_power__(self.Zi, Fexc)
+    
+    def max_active_power_use(self, Fexc) -> np.array:
+        """Maximum active usefull power"""
+        R11 = np.real(np.mean(self.Zpto[0,0,:])) 
+        return __max_active_power__(self.Zi + R11, Fexc)
 
     def pi_analytic(self, freq) -> tuple:
         """Optimal PI gains for a controller acting on current and shaft speed
@@ -304,13 +344,13 @@ class WEC:
                         Zl_C = self.Zl_C(self.pid_controller(kp=kp))
                 if obj == 'elec':
                         P = -1*self.active_power(Fexc=Fexc, Zl=Zl_C)
-                elif obj == 'mech':
+                elif obj == 'abs':
                         Fpto, v = self.power_variables_in(Fexc=Fexc, Zl=Zl_C)
                         P = np.real(-1/2 * np.conj(np.squeeze(Fpto))*np.squeeze(v))
                 return P
         
-        Fexc = self.Fexc(waves=waves.squeeze().values)
-        fp = self.freq[np.argmax(np.abs(waves.squeeze().values))]
+        Fexc = self.Fexc(waves=waves)
+        fp = self.freq[np.argmax(np.abs(waves))]
         res = minimize(
             lambda x: np.sum(pi_power(x, Fexc=Fexc)),
             x0=self.pi_analytic(fp),
@@ -336,6 +376,54 @@ class WEC:
 
     def copy(self):
         return copy.deepcopy(self)
+    
+    
+    def calc_power_flows_dictionary(self, Fexc, Zl=None):
+
+        if Zl is None:
+                Zl = self.Zl_opt
+
+        power_flows = {
+            'Optimal Excitation' : 2*np.sum(self.max_active_power_abs(Fexc=Fexc)),#eq 6.68 
+            'Max Absorbed': np.sum(self.max_active_power_abs(Fexc=Fexc)),
+            'Max Useful': np.sum(self.max_active_power_use(Fexc=Fexc)),
+            'Radiated': np.sum(self.radiated_power(Fexc=Fexc, Zl=Zl)), 
+            'Excitation': np.sum(self.excitation_power(Fexc=Fexc, Zl=Zl)), 
+            'Electrical': np.sum(self.active_power(Fexc=Fexc, Zl=Zl)), 
+            'Useful': np.sum(self.active_power_use(Fexc=Fexc, Zl=Zl)), 
+                        }
+        power_flows['Absorbed'] =  (
+            power_flows['Excitation'] 
+            - power_flows['Radiated']
+                )
+        power_flows['Deficit Excitation'] =  (
+            power_flows['Optimal Excitation'] 
+            - power_flows['Excitation']
+                )
+        power_flows['Deficit Absorbed'] =  (
+            power_flows['Max Absorbed'] 
+            - power_flows['Absorbed']
+                ) 
+        power_flows['Deficit Radiated'] =  (
+            power_flows['Deficit Excitation'] 
+            - power_flows['Deficit Absorbed']
+                )   
+        power_flows['PTO Loss Mechanical'] = (
+            power_flows['Absorbed'] 
+            -  power_flows['Useful']
+                )  
+        power_flows['PTO Loss Electrical'] = (
+            power_flows['Useful'] 
+            -  power_flows['Electrical']
+                )
+        return power_flows
+    
+    def plot_power_flow(self, Fexc, Zl=None):
+        if Zl is None:
+            Zl = self.Zl_opt
+        power_flows = self.calc_power_flows_dictionary(Fexc=Fexc, Zl=Zl)
+        util.plot_power_flow(power_flows)
+
 
 
 def __max_active_power__(Z, F):
@@ -350,13 +438,19 @@ def __F_Thevenin__(Zpto, Zi, Fexc):
     return Fexc*Zpto[1, 0] / (Zi + Zpto[0, 0])
 
 
-def __power__(Zpto, Zi, Fexc, Zl=None) -> np.ndarray:
+def __power__(Vout, Iout) -> np.ndarray:
     # TODO - define in terms of flow and effort
-    return np.abs(Fexc*Zpto[1, 0]
-                  / ((Zpto[1, 1] + Zl)*(Zi + Zpto[0, 0]) -
-                      Zpto[1, 0]*Zpto[0, 1]))**2 * 1/2*Zl
 
+    # return np.abs(Fexc*Zpto[1, 0]
+    #               / ((Zpto[1, 1] + Zl)*(Zi + Zpto[0, 0]) -
+    #                   Zpto[1, 0]*Zpto[0, 1]))**2 * 1/2*Zl
+    return 1/2*np.conj(Vout)*(Iout)
 
+def __radiated_power__(Ri, vel):
+    return 1/2 * (Ri*np.abs(vel)**2)
+
+def __excitation_power__(Fexc, vel):
+    return 1/4 * (Fexc*np.conj(vel) + np.conj(Fexc)*vel)
 def __active_power__(power):
     return np.real(power)
 
@@ -407,3 +501,4 @@ def power_transmission_coefficient(Zs, Zl) -> np.ndarray:
     """
 
     return 1 - power_reflection_coefficient(Zs=Zs, Zl=Zl)
+

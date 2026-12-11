@@ -1,6 +1,8 @@
-## LaTex generated PDFs
-papers/wec_as_multiport/wec_as_multiport.pdf
-papers/hull_aspect_ratios/hull_aspect_ratios.pdf
+## PDFs and images
+*.eps
+*.pdf
+*.png
+*.gif
 
 ## Data
 *.nc
@@ -17,7 +19,7 @@ papers/hull_aspect_ratios/hull_aspect_ratios.pdf
 
 ## Python package
 wec_as_multiport.egg-info/*
-*/__pycache__/*
+**/__pycache__/*
 
 ## Core latex/pdflatex auxiliary files:
 *.dep
